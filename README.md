@@ -1,8 +1,9 @@
 # Google API PowerShell Utilities
 
-This repository contains 41 standalone PowerShell scripts that use Google APIs
+This repository contains 41 PowerShell entry-point scripts that use Google APIs
 to find nearby places or retrieve environmental conditions for the user's
-current location.
+current location. Shared request, validation, and response-handling logic lives
+in `GoogleApiUtilities.psm1`.
 
 ## Script Categories
 
@@ -17,7 +18,8 @@ current location.
 
 Each script first uses the Google Geolocation API to determine approximate
 latitude and longitude. It then queries one of the following services and
-prints the results in the terminal:
+returns structured PowerShell objects that can be displayed, filtered, or
+exported:
 
 - Google Places API (New) for nearby places, services, restaurants, and
   cultural venues.
@@ -35,6 +37,34 @@ files in the repository:
 | `GOOGLE_PLACES_API_NEW_KEY` | Nearby-place, cuisine, and culture searches. |
 | `GOOGLE_AIR_QUALITY_API_KEY` | Air-quality conditions. |
 | `GOOGLE_POLLEN_API_KEY` | Pollen forecasts. |
+
+Set the required keys in the current PowerShell session before running a
+script. For example:
+
+```powershell
+$env:GOOGLE_GEO_API_KEY = 'YOUR_GEOLOCATION_KEY'
+$env:GOOGLE_PLACES_API_NEW_KEY = 'YOUR_PLACES_KEY'
+```
+
+## Usage
+
+PowerShell 5.1 or newer is required. Run any entry-point script directly:
+
+```powershell
+./FindNearbyRestaurants.ps1
+./Cuisines/FindItalianRest.ps1 -Radius 2500 -MaxResultCount 5
+./GetAirQuality.ps1
+./GetPollenData.ps1 -Days 3
+```
+
+Nearby-place scripts accept a radius from 1 through 50,000 meters and a result
+count from 1 through 20. The pollen script accepts 1 through 5 forecast days.
+Because the scripts emit objects, normal PowerShell pipelines work as expected:
+
+```powershell
+./FindNearbyRestaurants.ps1 | Where-Object Rating -ge 4.5
+./GetAirQuality.ps1 | ConvertTo-Json
+```
 
 Do not commit API keys or other credentials to the repository. Restrict each
 key in Google Cloud to only the APIs and environments that require it.
