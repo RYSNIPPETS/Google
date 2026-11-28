@@ -16,15 +16,19 @@ in `GoogleApiUtilities.psm1`.
 
 ## How the Scripts Work
 
-Each script first uses the Google Geolocation API to determine approximate
-latitude and longitude. It then queries one of the following services and
-returns structured PowerShell objects that can be displayed, filtered, or
-exported:
+Each script uses either coordinates you supply or an approximate location from
+the Google Geolocation API. It queries one of the following services and
+returns structured PowerShell objects:
 
 - Google Places API (New) for nearby places, services, restaurants, and
   cultural venues.
 - Google Air Quality API for current air-quality conditions.
 - Google Pollen API for pollen levels and health recommendations.
+
+Pass both `-Latitude` and `-Longitude` to use a specific location. Otherwise,
+Geolocation estimates the location from the request's public IP address. The
+scripts warn when this happens and report Google's accuracy radius when
+available. A VPN, proxy, or remote host can place that estimate far from you.
 
 ## API Keys
 
@@ -33,7 +37,7 @@ files in the repository:
 
 | Environment variable | Used for |
 | --- | --- |
-| `GOOGLE_GEO_API_KEY` | Determining the current location; required by every script. |
+| `GOOGLE_GEO_API_KEY` | IP-based location when coordinates are omitted. |
 | `GOOGLE_PLACES_API_NEW_KEY` | Nearby-place, cuisine, and culture searches. |
 | `GOOGLE_AIR_QUALITY_API_KEY` | Air-quality conditions. |
 | `GOOGLE_POLLEN_API_KEY` | Pollen forecasts. |
@@ -46,6 +50,9 @@ $env:GOOGLE_GEO_API_KEY = 'YOUR_GEOLOCATION_KEY'
 $env:GOOGLE_PLACES_API_NEW_KEY = 'YOUR_PLACES_KEY'
 ```
 
+Do not commit API keys or other credentials to the repository. Restrict each
+key in Google Cloud to only the APIs and environments that require it.
+
 ## Usage
 
 PowerShell 5.1 or newer is required. Run any entry-point script directly:
@@ -53,21 +60,45 @@ PowerShell 5.1 or newer is required. Run any entry-point script directly:
 ```powershell
 ./FindNearbyRestaurants.ps1
 ./Cuisines/FindItalianRest.ps1 -Radius 2500 -MaxResultCount 5
-./GetAirQuality.ps1
-./GetPollenData.ps1 -Days 3
+./FindNearbyPharmacy.ps1 -Latitude 48.8566 -Longitude 2.3522 -Basic
+./GetAirQuality.ps1 -Latitude 48.8566 -Longitude 2.3522
+./GetPollenData.ps1 -Days 3 -Latitude 48.8566 -Longitude 2.3522
 ```
 
 Nearby-place scripts accept a radius from 1 through 50,000 meters and a result
-count from 1 through 20. The pollen script accepts 1 through 5 forecast days.
-Because the scripts emit objects, normal PowerShell pipelines work as expected:
+count from 1 through 20. Set `-RankPreference Distance` to put the closest matches
+first, or `-RankPreference Popularity` to put popular places first. Dining and
+culture searches default to popularity. Other nearby-place searches default
+to distance.
+
+Pass `-Basic` for the Nearby Search Pro field set, which includes name, type,
+address, Google Maps link, business status, and provider attributions. The
+default detailed output uses Nearby Search Enterprise. The detailed rail
+search uses Enterprise + Atmosphere because it requests restroom availability.
+Automatic IP-based location also makes a separate Geolocation request.
+[Google Maps Platform pricing](https://developers.google.com/maps/billing-and-pricing/pricing)
+
+The pollen script accepts 1 through 5 forecast days. Each row includes
+`InSeason` when Google supplies it. A missing pollen index is returned as
+`$null`, while a reported index of zero is preserved.
+
+Use PowerShell pipelines to filter results:
 
 ```powershell
 ./FindNearbyRestaurants.ps1 | Where-Object Rating -ge 4.5
-./GetAirQuality.ps1 | ConvertTo-Json
 ```
 
-Do not commit API keys or other credentials to the repository. Restrict each
-key in Google Cloud to only the APIs and environments that require it.
+## Display and storage
+
+When displaying results in an application, include the Google Maps attribution
+specified by Google. Places rows include an `Attributions` array with any
+provider credits Google returns. Display those credits where required. Check
+the applicable Google Maps Platform terms before exporting, caching, or storing
+API results.
+
+- [Places API policies and attributions](https://developers.google.com/maps/documentation/places/web-service/policies)
+- [Air Quality API policies and attributions](https://developers.google.com/maps/documentation/air-quality/policies)
+- [Pollen API policies and attributions](https://developers.google.com/maps/documentation/pollen/policies)
 
 This is an independent project and is not affiliated with or endorsed by
 Google.
