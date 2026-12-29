@@ -1,9 +1,9 @@
 # Google API PowerShell Utilities
 
-This repository contains 41 PowerShell entry-point scripts that use Google APIs
-to find nearby places or retrieve environmental conditions for the user's
-current location. Shared request, validation, and response-handling logic lives
-in `GoogleApiUtilities.psm1`.
+These 41 standalone PowerShell scripts use Google APIs to find nearby places
+or retrieve environmental conditions. Each file contains its own request,
+validation and response functions. Download just the script you want and
+set the API keys it needs.
 
 ## Script Categories
 
@@ -12,7 +12,7 @@ in `GoogleApiUtilities.psm1`.
 | General nearby places | 12 | Finds ATMs, airports, car rentals, embassies, hospitals, laundries, lodging, pharmacies, police stations, rail stations, restaurants, and transit services. These scripts are stored in the repository root and use the `FindNearby*.ps1` naming pattern. |
 | Cuisine and dining | 24 | Searches for nearby restaurants by cuisine or venue type, including American, Chinese, French, Greek, Indian, Italian, Japanese, Korean, Mediterranean, Mexican, Middle Eastern, seafood, Spanish, Thai, Turkish, and Vietnamese food, plus bars, coffee shops, fast food, pizza, steakhouses, sushi, vegan, and vegetarian options. These scripts are in [`Cuisines`](Cuisines). |
 | Arts and culture | 3 | Finds nearby art galleries, museums, and theaters. These scripts are in [`Cultures`](Cultures). |
-| Environmental conditions | 2 | Retrieves current air-quality information and a one-day pollen forecast using `GetAirQuality.ps1` and `GetPollenData.ps1`. |
+| Environmental conditions | 2 | Retrieves current air-quality information and a pollen forecast for one to five days using `GetAirQuality.ps1` and `GetPollenData.ps1`. |
 
 ## How the Scripts Work
 
@@ -87,6 +87,12 @@ Use PowerShell pipelines to filter results:
 ```powershell
 ./FindNearbyRestaurants.ps1 | Where-Object Rating -ge 4.5
 ```
+
+## Offline checks
+
+From the repository root, run `./Tests/TestStandalone.ps1`. It copies each
+snippet into an isolated directory and checks its output using simulated
+API responses. The checks require no API keys or network connection.
 
 ## Display and storage
 
